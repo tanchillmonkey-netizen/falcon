@@ -1,0 +1,99 @@
+import { LineEdit, ScrollView } from "std-widgets.slint";
+
+component Channel inherits Rectangle {
+    in property <string> name;
+    in property <bool> active;
+    callback clicked;
+    height: 34px;
+    border-radius: 6px;
+    background: active ? #3b3f4a : touch.has-hover ? #32353d : transparent;
+    Text {
+        x: 10px;
+        text: "#  " + root.name;
+        color: root.active ? white : #969ba6;
+        vertical-alignment: center;
+    }
+    touch := TouchArea { clicked => { root.clicked(); } }
+}
+
+export component App inherits Window {
+    title: "Falcon";
+    preferred-width: 1100px;
+    preferred-height: 700px;
+    min-width: 800px;
+    min-height: 500px;
+    background: #2b2d34;
+    default-font-family: "Segoe UI";
+    default-font-size: 14px;
+
+    in property <[string]> channels;
+    in property <[string]> messages;
+    in property <int> current;
+    callback choose(int);
+    callback send(string);
+
+    HorizontalLayout {
+        Rectangle {
+            width: 72px;
+            background: #191a1f;
+            Rectangle {
+                x: 12px; y: 12px; width: 48px; height: 48px;
+                border-radius: 16px;
+                background: #e8a33d;
+                Text { text: "F"; color: #191a1f; font-size: 24px; font-weight: 800; }
+            }
+        }
+        Rectangle {
+            width: 232px;
+            background: #212329;
+            VerticalLayout {
+                padding: 8px;
+                spacing: 2px;
+                alignment: start;
+                Text { text: "Falcon HQ"; color: white; font-size: 16px; font-weight: 700; height: 40px; vertical-alignment: center; }
+                for channel[i] in root.channels: Channel {
+                    name: channel;
+                    active: i == root.current;
+                    clicked => { root.choose(i); }
+                }
+            }
+        }
+        VerticalLayout {
+            padding: 16px;
+            spacing: 12px;
+            Text { text: "# " + root.channels[root.current]; color: white; font-size: 16px; font-weight: 700; }
+            Rectangle { height: 1px; background: #1c1d22; }
+            scroll := ScrollView {
+                vertical-stretch: 1;
+                changed viewport-height => { self.viewport-y = min(0px, self.visible-height - self.viewport-height); }
+                VerticalLayout {
+                    alignment: start;
+                    spacing: 14px;
+                    if root.messages.length == 0: Text { text: "No messages yet. Say hello."; color: #969ba6; }
+                    for message in root.messages: VerticalLayout {
+                        spacing: 2px;
+                        Text { text: "You"; color: #e8a33d; font-weight: 700; }
+                        Text { text: message; color: #dcdee3; wrap: word-wrap; }
+                    }
+                }
+            }
+            input := LineEdit {
+                placeholder-text: "Message #" + root.channels[root.current];
+                accepted(text) => {
+                    if text != "" { root.send(text); self.text = ""; }
+                }
+            }
+        }
+        Rectangle {
+            width: 200px;
+            background: #212329;
+            VerticalLayout {
+                padding: 16px;
+                spacing: 10px;
+                alignment: start;
+                Text { text: "Online, 1"; color: #969ba6; }
+                Text { text: "●  You"; color: #5fc98b; }
+            }
+        }
+    }
+}

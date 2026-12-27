@@ -1,0 +1,22 @@
+[package]
+name = "falcon"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+slint = { version = "1.8", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-2"] }
+tray-icon = "0.19"
+ureq = "2"
+sha2 = "0.10"
+self-replace = "1"
+single-instance = "0.3"
+
+[build-dependencies]
+slint-build = "1.8"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
