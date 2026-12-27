@@ -1,0 +1,25 @@
+name: Build and release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+          FALCON_REPO: ${{ github.repository }}
+          FALCON_BUILD: ${{ github.run_number }}
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd target/release
+          (Get-FileHash falcon.exe -Algorithm SHA256).Hash | Set-Content falcon.exe.sha256
+          "${{ github.run_number }}" | Set-Content version.txt
+          gh release create "v${{ github.run_number }}" falcon.exe falcon.exe.sha256 version.txt --title "Falcon build ${{ github.run_number }}" --notes "Automatic build" --latest
