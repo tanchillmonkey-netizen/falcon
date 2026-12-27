@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+defaults:
+  run:
+    working-directory: falcon
 jobs:
   build:
     runs-on: windows-latest
